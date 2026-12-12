@@ -1,0 +1,28 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*.backup
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Uploaded documents
+data/uploads/
+
+# ChromaDB databases and backups
+chroma_db*/
+*.sqlite3
+
+# OS files
+.DS_Store
+
+# IDE
+.vscode/

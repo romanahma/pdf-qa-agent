@@ -1,0 +1,10 @@
+
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
+pypdf
+sentence-transformers
+chromadb
+requests
+rank-bm25
