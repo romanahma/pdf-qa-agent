@@ -1,0 +1,20 @@
+
+flowchart TD
+    A["PDF Upload"] --> B["PDF Text Extraction"]
+    B --> C["Text Chunking"]
+    C --> D["Embedding Generation"]
+    D --> E[("ChromaDB Vector Store")]
+
+    Q["User Question"] --> R["Query Embedding"]
+    R --> S["Semantic Search"]
+    Q --> T["BM25 Keyword Search"]
+
+    E --> S
+    S --> U["Hybrid Retrieval"]
+    T --> U
+
+    U --> V["Cross-Encoder Reranking"]
+    V --> W["Top Relevant Chunks"]
+    W --> X["Context Preparation"]
+    X --> Y["Ollama LLM"]
+    Y --> Z["Answer with Source Citations"]

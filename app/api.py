@@ -1,4 +1,4 @@
-
+import hashlib
 from pathlib import Path
 from uuid import uuid4
 from threading import Lock
@@ -37,6 +37,17 @@ app = FastAPI(
 )
 
 pipeline_lock = Lock()
+
+
+def calculate_file_hash(file_path: Path) -> str:
+    """Calculate SHA-256 hash without loading the whole PDF into memory."""
+    sha256 = hashlib.sha256()
+
+    with file_path.open("rb") as pdf:
+        for block in iter(lambda: pdf.read(1024 * 1024), b""):
+            sha256.update(block)
+
+    return sha256.hexdigest()
 
 
 # ==========================================
@@ -173,6 +184,26 @@ async def upload_pdf(file: UploadFile = File(...)):
         # Run ingestion and indexing as one protected operation.
         with pipeline_lock:
 
+            document_hash = calculate_file_hash(pdf_path)
+
+            collection = app.state.collection
+
+            existing_records = collection.get(
+                include=["metadatas"]
+            )
+
+            existing_hashes = {
+                metadata.get("document_hash")
+                for metadata in existing_records.get("metadatas", [])
+                if metadata.get("document_hash")
+            }
+
+            if document_hash in existing_hashes:
+                raise HTTPException(
+                    status_code=409,
+                    detail="This exact PDF has already been uploaded."
+                )
+
             extraction = extract_pdf_pages(pdf_path)
 
             page_records = extraction["pages"]
@@ -201,9 +232,10 @@ async def upload_pdf(file: UploadFile = File(...)):
 
             embedded_chunks = generate_embeddings(chunks)
 
-            validate_embeddings(embedded_chunks)
+            for chunk in embedded_chunks:
+                chunk["document_hash"] = document_hash
 
-            collection = app.state.collection
+            validate_embeddings(embedded_chunks)
 
             store_embeddings(
                 collection,

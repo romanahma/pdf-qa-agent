@@ -196,3 +196,12 @@ The current indexed collection is `pdf_documents_v2`.
 The goal is to build a practical document question-answering system that combines traditional keyword retrieval, semantic search, neural reranking, and local LLM-based answer generation.
 
 The system aims to provide relevant, traceable, and evidence-based answers while reducing unsupported responses.
+
+
+## System Architecture
+
+The following diagram illustrates the end-to-end workflow of the PDF RAG system, from document ingestion to question answering.
+
+![PDF RAG System Architecture](docs/architecture.png)
+
+**Architecture source:** [View Mermaid diagram](docs/architecture.mmd)

@@ -46,6 +46,8 @@ def prepare_metadata(
 
         "document_title": str(chunk["document_title"]),
 
+        "document_hash": str(chunk.get("document_hash", "")),
+
         "source": str(chunk["source"]),
 
         "page_number": int(chunk["page_number"]),
